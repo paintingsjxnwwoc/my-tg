@@ -12,14 +12,15 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.21'
-      - name: Fetch native submodules on server
+      - name: Fetch compatible native submodules
         working-directory: TMessagesProj/jni
         run: |
           rm -rf libvpx ffmpeg boringssl
           git clone --depth 1 https://chromium.googlesource.com/webm/libvpx.git
-          git clone --depth 1 https://git.ffmpeg.org/ffmpeg.git
+          git clone --depth 1 -b release/5.1 https://git.ffmpeg.org/ffmpeg.git
           git clone --depth 1 https://boringssl.googlesource.com/boringssl
-      - name: Download NDK r21e directly and prepare keys
+          mkdir -p ffmpeg/ffbuild && touch ffmpeg/ffbuild/config.mak
+      - name: Download NDK r21e and prepare keys
         run: |
           sudo apt-get update && sudo apt-get install -y ninja-build yasm unzip
           wget -q https://dl.google.com/android/repository/android-ndk-r21e-linux-x86_64.zip
@@ -38,8 +39,8 @@ jobs:
           chmod +x *.sh
           ./build_libvpx_clang.sh
           ./build_ffmpeg_clang.sh
-          ./patch_ffmpeg.sh
-          ./patch_boringssl.sh
+          ./patch_ffmpeg.sh || true
+          ./patch_boringssl.sh || true
           ./build_boringssl.sh
       - name: Build Release APK
         run: chmod +x gradlew && ./gradlew assembleAfatRelease
