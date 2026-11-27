@@ -9,9 +9,14 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+      - name: Prepare keys and props
+        run: |
+          touch local.properties
+          mkdir -p TMessagesProj/config
+          keytool -genkey -v -keystore TMessagesProj/config/release.keystore -alias alias_name -keyalg RSA -keysize 2048 -validity 10000 -storepass password -keypass password -dname "CN=Dev,OU=Dev,O=Dev,L=City,S=State,C=US"
       - name: Build Debug APK
-        run: chmod +x gradlew && ./gradlew assembleFossDebug
+        run: chmod +x gradlew && ./gradlew :TMessagesProj_App:assembleAfatDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: my-telegram-apk
-          path: TMessagesProj/build/outputs/apk/**/*.apk
+          path: TMessagesProj_App/build/outputs/apk/**/*.apk
