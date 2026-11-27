@@ -19,10 +19,11 @@ jobs:
           git clone --depth 1 https://chromium.googlesource.com/webm/libvpx.git
           git clone --depth 1 https://git.ffmpeg.org/ffmpeg.git
           git clone --depth 1 https://boringssl.googlesource.com/boringssl
-      - name: Install Ninja and prepare keys
+      - name: Install NDK 21 and Ninja
         run: |
           sudo apt-get update && sudo apt-get install -y ninja-build yasm
-          NDK_PATH=$(ls -d $ANDROID_HOME/ndk/* | head -n 1)
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;21.4.7075529"
+          NDK_PATH="$ANDROID_HOME/ndk/21.4.7075529"
           echo "NDK_PATH=$NDK_PATH" >> $GITHUB_ENV
           printf "APP_ID = 12345\nAPP_HASH = aaaaaaaabbbbbbccccccfffffff001122\n" > API_KEYS
           printf "sdk.dir=$ANDROID_HOME\nndk.dir=$NDK_PATH\n" > local.properties
