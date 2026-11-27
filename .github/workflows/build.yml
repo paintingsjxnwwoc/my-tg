@@ -19,11 +19,12 @@ jobs:
           git clone --depth 1 https://chromium.googlesource.com/webm/libvpx.git
           git clone --depth 1 https://git.ffmpeg.org/ffmpeg.git
           git clone --depth 1 https://boringssl.googlesource.com/boringssl
-      - name: Install NDK 21 and Ninja
+      - name: Download NDK r21e directly and prepare keys
         run: |
-          sudo apt-get update && sudo apt-get install -y ninja-build yasm
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;21.4.7075529"
-          NDK_PATH="$ANDROID_HOME/ndk/21.4.7075529"
+          sudo apt-get update && sudo apt-get install -y ninja-build yasm unzip
+          wget -q https://dl.google.com/android/repository/android-ndk-r21e-linux-x86_64.zip
+          unzip -q android-ndk-r21e-linux-x86_64.zip -d /tmp/
+          NDK_PATH="/tmp/android-ndk-r21e"
           echo "NDK_PATH=$NDK_PATH" >> $GITHUB_ENV
           printf "APP_ID = 12345\nAPP_HASH = aaaaaaaabbbbbbccccccfffffff001122\n" > API_KEYS
           printf "sdk.dir=$ANDROID_HOME\nndk.dir=$NDK_PATH\n" > local.properties
@@ -41,7 +42,7 @@ jobs:
           ./patch_boringssl.sh
           ./build_boringssl.sh
       - name: Build Release APK
-        run: chmod +x gradlew && ./gradlew assembleAfatRelease --stacktrace
+        run: chmod +x gradlew && ./gradlew assembleAfatRelease
       - uses: actions/upload-artifact@v4
         with:
           name: my-telegram-apk
