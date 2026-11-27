@@ -17,7 +17,7 @@ jobs:
         run: |
           rm -rf libvpx ffmpeg boringssl
           git clone --depth 1 https://chromium.googlesource.com/webm/libvpx.git
-          git clone --depth 1 -b release/5.1 https://git.ffmpeg.org/ffmpeg.git
+          git clone --depth 1 -b release/4.4 https://git.ffmpeg.org/ffmpeg.git
           git clone --depth 1 https://boringssl.googlesource.com/boringssl
           mkdir -p ffmpeg/ffbuild && touch ffmpeg/ffbuild/config.mak
       - name: Download NDK r21e and prepare keys
