@@ -12,9 +12,16 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.21'
+      - name: Fetch native submodules on server
+        working-directory: TMessagesProj/jni
+        run: |
+          rm -rf libvpx ffmpeg boringssl
+          git clone --depth 1 https://chromium.googlesource.com/webm/libvpx.git
+          git clone --depth 1 https://git.ffmpeg.org/ffmpeg.git
+          git clone --depth 1 https://boringssl.googlesource.com/boringssl
       - name: Install Ninja and prepare keys
         run: |
-          sudo apt-get update && sudo apt-get install -y ninja-build
+          sudo apt-get update && sudo apt-get install -y ninja-build yasm
           NDK_PATH=$(ls -d $ANDROID_HOME/ndk/* | head -n 1)
           echo "NDK_PATH=$NDK_PATH" >> $GITHUB_ENV
           printf "APP_ID = 12345\nAPP_HASH = aaaaaaaabbbbbbccccccfffffff001122\n" > API_KEYS
