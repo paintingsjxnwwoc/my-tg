@@ -9,13 +9,36 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '11'
-      - name: Prepare keys and props
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+      - name: Install Ninja and NDK
         run: |
-          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          sudo apt-get update && sudo apt-get install -y ninja-build
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;21.4.7075529"
+      - name: Prepare API_KEYS, props and keystore
+        run: |
+          printf "APP_ID=123456
+APP_HASH=0123456789abcdef0123456789abcdef
+" > API_KEYS
+          printf "sdk.dir=$ANDROID_HOME
+ndk.dir=$ANDROID_HOME/ndk/21.4.7075529
+" > local.properties
           mkdir -p TMessagesProj/config
           keytool -genkey -v -keystore TMessagesProj/config/release.keystore -alias alias_name -keyalg RSA -keysize 2048 -validity 10000 -storepass password -keypass password -dname "CN=Dev,OU=Dev,O=Dev,L=City,S=State,C=US"
+      - name: Build native libs
+        working-directory: TMessagesProj/jni
+        run: |
+          export NDK=$ANDROID_HOME/ndk/21.4.7075529
+          export NINJA_PATH=/usr/bin/ninja
+          chmod +x *.sh
+          ./patch_ffmpeg.sh || true
+          ./patch_boringssl.sh || true
+          ./build_libvpx_clang.sh
+          ./build_ffmpeg_clang.sh
+          ./build_boringssl.sh
       - name: Build Debug APK
-        run: chmod +x gradlew && ./gradlew :TMessagesProj_App:assembleAfatDebug
+        run: chmod +x gradlew && ./gradlew :TMessagesProj_App:assembleAfatDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: my-telegram-apk
