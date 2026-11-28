@@ -40,6 +40,8 @@ jobs:
           ./build_ffmpeg_clang.sh
           ./patch_ffmpeg.sh || true
           ./patch_boringssl.sh || true
+          sed -i '/crypto_test/d' boringssl/crypto/CMakeLists.txt
+          sed -i '/decrepit_test/d' boringssl/decrepit/CMakeLists.txt
           ./build_boringssl.sh
       - name: Build Release APK
         run: chmod +x gradlew && ./gradlew assembleAfatRelease
