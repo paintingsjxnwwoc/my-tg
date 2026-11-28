@@ -40,10 +40,9 @@ jobs:
           ./build_ffmpeg_clang.sh
           ./patch_ffmpeg.sh || true
           ./patch_boringssl.sh || true
-          sed -i '/crypto_test/d' boringssl/crypto/CMakeLists.txt
-          sed -i '/decrepit_test/d' boringssl/decrepit/CMakeLists.txt
-          sed -i '/crypto_test/d' boringssl/crypto/CMakeLists.txt
-          sed -i '/decrepit_test/d' boringssl/decrepit/CMakeLists.txt
+                                                  sed -i 's/^add_subdirectory(crypto_test)/# add_subdirectory(crypto_test)/' boringssl/CMakeLists.txt || true
+          sed -i 's/^add_subdirectory(decrepit)/# add_subdirectory(decrepit)/' boringssl/CMakeLists.txt || true
+          sed -i 's/^add_subdirectory(decrepit_test)/# add_subdirectory(decrepit_test)/' boringssl/CMakeLists.txt || true
           ./build_boringssl.sh
       - name: Build Release APK
         run: chmod +x gradlew && ./gradlew assembleAfatRelease
