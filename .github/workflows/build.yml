@@ -1,72 +1,48 @@
 name: Build APK
 on: [push]
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '11'
-
       - uses: actions/setup-go@v5
         with:
           go-version: '1.21'
-
-      - name: Fetch native libs
+      - name: Fetch native submodules
         working-directory: TMessagesProj/jni
         run: |
           rm -rf libvpx ffmpeg boringssl
-          U1="https://googlesource.com"
-          U2="https://github.com"
-          U3="https://googlesource.com"
-          git clone --depth 1 "$U1/webm/libvpx.git"
-          git clone --depth 1 -b release/4.4 "$U2" ffmpeg
-          git clone --depth 1 "$U3/boringssl"
-
-      - name: Download NDK r21e and keys
+          git clone --depth 1 https://chromium.googlesource.com/webm/libvpx.git
+          git clone --depth 1 -b release/4.4 https://github.com/FFmpeg/FFmpeg.git ffmpeg
+          git clone --depth 1 https://boringssl.googlesource.com/boringssl
+      - name: Setup NDK r21e and keys
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ninja-build yasm nasm unzip
-          NDK_ZIP="android-ndk-r21e-linux-x86_64.zip"
-          NDK_URL="https://google.com"
-          wget -q "$NDK_URL"
-          unzip -q "$NDK_ZIP" -d /tmp/
+          sudo apt-get update && sudo apt-get install -y ninja-build yasm unzip
+          wget -q https://dl.google.com/android/repository/android-ndk-r21e-linux-x86_64.zip
+          unzip -q android-ndk-r21e-linux-x86_64.zip -d /tmp/
           NDK_PATH="/tmp/android-ndk-r21e"
           echo "NDK_PATH=$NDK_PATH" >> $GITHUB_ENV
-          printf "APP_ID = 12345\nAPP_HASH = 0123456789abcdef0123456789abcdef\n" > API_KEYS
+          printf "APP_ID = 12345\nAPP_HASH = aaaaaaaabbbbbbccccccfffffff001122\n" > API_KEYS
           printf "sdk.dir=$ANDROID_HOME\nndk.dir=$NDK_PATH\n" > local.properties
           mkdir -p TMessagesProj/config
-          keytool -genkey -v \
-            -keystore TMessagesProj/config/release.keystore \
-            -alias alias_name \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -storepass password \
-            -keypass password \
-            -dname "CN=Dev,OU=Dev,O=Dev,L=City,S=State,C=US"
-
-      - name: Patch and build native libs
+          keytool -genkey -v -keystore TMessagesProj/config/release.keystore -alias alias_name -keyalg RSA -keysize 2048 -validity 10000 -storepass password -keypass password -dname "CN=Dev,OU=Dev,O=Dev,L=City,S=State,C=US"
+      - name: Build native libs
         working-directory: TMessagesProj/jni
         run: |
           export NDK=$NDK_PATH
           export NINJA_PATH=/usr/bin/ninja
           chmod +x *.sh
-          ./patch_ffmpeg.sh || true
-          ./patch_boringssl.sh || true
           ./build_libvpx_clang.sh
           ./build_ffmpeg_clang.sh
+          ./patch_ffmpeg.sh || true
+          ./patch_boringssl.sh || true
           ./build_boringssl.sh
-
       - name: Build Release APK
-        run: |
-          chmod +x gradlew
-          ./gradlew :TMessagesProj_App:assembleAfatRelease
-
+        run: chmod +x gradlew && ./gradlew assembleAfatRelease
       - uses: actions/upload-artifact@v4
         with:
           name: my-telegram-apk
