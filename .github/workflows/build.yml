@@ -6,8 +6,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
       - uses: actions/setup-java@v4
         with:
@@ -18,21 +16,13 @@ jobs:
         with:
           go-version: '1.21'
 
-      - name: Fetch compatible native libs
+      - name: Fetch native libs
         working-directory: TMessagesProj/jni
         run: |
-          if [ ! -d "libvpx/.git" ]; then
-            rm -rf libvpx
-            git clone --depth 1 -b v1.11.0 https://googlesource.com
-          fi
-          if [ ! -d "ffmpeg/.git" ]; then
-            rm -rf ffmpeg
-            git clone --depth 1 -b release/4.4 https://github.com ffmpeg
-          fi
-          if [ ! -d "boringssl/.git" ]; then
-            rm -rf boringssl
-            git clone --depth 1 -b chromium-stable https://googlesource.com
-          fi
+          rm -rf libvpx ffmpeg boringssl
+          git clone --depth 1 https://googlesource.com
+          git clone --depth 1 -b release/4.4 https://github.com ffmpeg
+          git clone --depth 1 https://googlesource.com
 
       - name: Download NDK r21e and prepare keys
         run: |
