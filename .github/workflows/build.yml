@@ -20,21 +20,35 @@ jobs:
         working-directory: TMessagesProj/jni
         run: |
           rm -rf libvpx ffmpeg boringssl
-          git clone --depth 1 https://googlesource.com
-          git clone --depth 1 -b release/4.4 https://github.com ffmpeg
-          git clone --depth 1 https://googlesource.com
+          U1="https://googlesource.com"
+          U2="https://github.com"
+          U3="https://googlesource.com"
+          git clone --depth 1 "$U1/webm/libvpx.git"
+          git clone --depth 1 -b release/4.4 "$U2" ffmpeg
+          git clone --depth 1 "$U3/boringssl"
 
-      - name: Download NDK r21e and prepare keys
+      - name: Download NDK r21e and keys
         run: |
-          sudo apt-get update && sudo apt-get install -y ninja-build yasm nasm unzip
-          wget -q https://google.com
-          unzip -q android-ndk-r21e-linux-x86_64.zip -d /tmp/
+          sudo apt-get update
+          sudo apt-get install -y ninja-build yasm nasm unzip
+          NDK_ZIP="android-ndk-r21e-linux-x86_64.zip"
+          NDK_URL="https://google.com"
+          wget -q "$NDK_URL"
+          unzip -q "$NDK_ZIP" -d /tmp/
           NDK_PATH="/tmp/android-ndk-r21e"
           echo "NDK_PATH=$NDK_PATH" >> $GITHUB_ENV
-          printf "APP_ID = 12345\nAPP_HASH = aaaaaaaabbbbbbccccccffffff001122\n" > API_KEYS
+          printf "APP_ID = 12345\nAPP_HASH = 0123456789abcdef0123456789abcdef\n" > API_KEYS
           printf "sdk.dir=$ANDROID_HOME\nndk.dir=$NDK_PATH\n" > local.properties
           mkdir -p TMessagesProj/config
-          keytool -genkey -v -keystore TMessagesProj/config/release.keystore -alias alias_name -keyalg RSA -keysize 2048 -validity 10000 -storepass password -keypass password -dname "CN=Dev,OU=Dev,O=Dev,L=City,S=State,C=US"
+          keytool -genkey -v \
+            -keystore TMessagesProj/config/release.keystore \
+            -alias alias_name \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass password \
+            -keypass password \
+            -dname "CN=Dev,OU=Dev,O=Dev,L=City,S=State,C=US"
 
       - name: Patch and build native libs
         working-directory: TMessagesProj/jni
@@ -49,7 +63,9 @@ jobs:
           ./build_boringssl.sh
 
       - name: Build Release APK
-        run: chmod +x gradlew && ./gradlew :TMessagesProj_App:assembleAfatRelease
+        run: |
+          chmod +x gradlew
+          ./gradlew :TMessagesProj_App:assembleAfatRelease
 
       - uses: actions/upload-artifact@v4
         with:
