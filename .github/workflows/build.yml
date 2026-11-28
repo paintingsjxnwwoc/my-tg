@@ -1,5 +1,6 @@
 name: Build APK
 on: [push]
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -8,10 +9,11 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '11'
+          java-version: '17'
       - uses: actions/setup-go@v5
         with:
           go-version: '1.21'
+          
       - name: Fetch native submodules
         working-directory: TMessagesProj/jni
         run: |
@@ -19,6 +21,7 @@ jobs:
           git clone --depth 1 https://chromium.googlesource.com/webm/libvpx.git
           git clone --depth 1 -b release/4.4 https://github.com/FFmpeg/FFmpeg.git ffmpeg
           git clone --depth 1 -b fips-20210429 https://boringssl.googlesource.com/boringssl
+
       - name: Setup NDK r21e and keys
         run: |
           sudo apt-get update && sudo apt-get install -y ninja-build yasm unzip
@@ -30,6 +33,7 @@ jobs:
           printf "sdk.dir=$ANDROID_HOME\nndk.dir=$NDK_PATH\n" > local.properties
           mkdir -p TMessagesProj/config
           keytool -genkey -v -keystore TMessagesProj/config/release.keystore -alias alias_name -keyalg RSA -keysize 2048 -validity 10000 -storepass password -keypass password -dname "CN=Dev,OU=Dev,O=Dev,L=City,S=State,C=US"
+
       - name: Build native libs
         working-directory: TMessagesProj/jni
         run: |
@@ -40,12 +44,14 @@ jobs:
           ./build_ffmpeg_clang.sh
           ./patch_ffmpeg.sh || true
           ./patch_boringssl.sh || true
-                                                  sed -i 's/^add_subdirectory(crypto_test)/# add_subdirectory(crypto_test)/' boringssl/CMakeLists.txt || true
+          sed -i 's/^add_subdirectory(crypto_test)/# add_subdirectory(crypto_test)/' boringssl/CMakeLists.txt || true
           sed -i 's/^add_subdirectory(decrepit)/# add_subdirectory(decrepit)/' boringssl/CMakeLists.txt || true
           sed -i 's/^add_subdirectory(decrepit_test)/# add_subdirectory(decrepit_test)/' boringssl/CMakeLists.txt || true
           ./build_boringssl.sh
+
       - name: Build Release APK
         run: chmod +x gradlew && ./gradlew assembleAfatRelease
+        
       - uses: actions/upload-artifact@v4
         with:
           name: my-telegram-apk
