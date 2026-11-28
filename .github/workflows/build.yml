@@ -18,7 +18,7 @@ jobs:
           rm -rf libvpx ffmpeg boringssl
           git clone --depth 1 https://chromium.googlesource.com/webm/libvpx.git
           git clone --depth 1 -b release/4.4 https://github.com/FFmpeg/FFmpeg.git ffmpeg
-          git clone --depth 1 https://boringssl.googlesource.com/boringssl
+          git clone --depth 1 -b fips-20210429 https://boringssl.googlesource.com/boringssl
       - name: Setup NDK r21e and keys
         run: |
           sudo apt-get update && sudo apt-get install -y ninja-build yasm unzip
