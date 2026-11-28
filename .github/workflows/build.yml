@@ -44,9 +44,8 @@ jobs:
           ./build_ffmpeg_clang.sh
           ./patch_ffmpeg.sh || true
           ./patch_boringssl.sh || true
-          sed -i 's/^add_subdirectory(crypto_test)/# add_subdirectory(crypto_test)/' boringssl/CMakeLists.txt || true
-          sed -i 's/^add_subdirectory(decrepit)/# add_subdirectory(decrepit)/' boringssl/CMakeLists.txt || true
-          sed -i 's/^add_subdirectory(decrepit_test)/# add_subdirectory(decrepit_test)/' boringssl/CMakeLists.txt || true
+          sed -i 's/if(NOT BUILD_TESTING)/if(FALSE)/g' boringssl/CMakeLists.txt
+          sed -i 's/if(BUILD_TESTING)/if(FALSE)/g' boringssl/CMakeLists.txt
           ./build_boringssl.sh
 
       - name: Build Release APK
